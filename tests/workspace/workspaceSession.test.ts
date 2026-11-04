@@ -86,3 +86,22 @@ it('keeps the current workspace when a saved snapshot is invalid', async () => {
   await expect(restoreWorkspace()).rejects.toThrow('Cannot restore the saved workspace');
   expect(tabs.get()).toBe(current);
 });
+
+it('restores unsaved Korean legacy text with its CP949 encoding', async () => {
+  const korean: DocumentFile = { ...disk, text: '한글', encoding: 'CP949' };
+  vi.spyOn(files, 'read').mockResolvedValue(korean);
+  tabs.open(korean);
+  tabs.edit(tabs.get().active!, '한글 수정');
+  const snapshot = snapshotWorkspace(0.5);
+  expect(parseWorkspace(snapshot)).not.toBeNull();
+  localStorage.setItem('markraft.workspace', JSON.stringify(snapshot));
+  tabs.close(tabs.get().active!);
+
+  await restoreWorkspace();
+  expect(tabs.get().tabs[0]).toMatchObject({
+    encoding: 'CP949',
+    text: '한글 수정',
+    dirty: true,
+    conflict: null,
+  });
+});

@@ -98,7 +98,7 @@ Markraft uses MIT for its own code and preserves upstream dependency licenses. T
 | decode-named-character-reference | 1.3.0 | MIT |
 | dequal | 2.0.3 | MIT |
 | devlop | 1.1.0 | MIT |
-| dompurify | 3.4.16 | (MPL-2.0 OR Apache-2.0) |
+| dompurify | 3.4.17 | (MPL-2.0 OR Apache-2.0) |
 | entities | 7.0.1 | BSD-2-Clause |
 | entities | 6.0.1 | BSD-2-Clause |
 | escape-string-regexp | 5.0.0 | MIT |
@@ -304,19 +304,19 @@ Markraft uses MIT for its own code and preserves upstream dependency licenses. T
 | @types/react | 19.3.0 | MIT |
 | @types/react-dom | 19.3.0 | MIT |
 | @vitejs/plugin-react | 5.2.0 | MIT |
-| @vitest/expect | 4.1.11 | MIT |
-| @vitest/mocker | 4.1.11 | MIT |
-| @vitest/pretty-format | 4.1.11 | MIT |
-| @vitest/runner | 4.1.11 | MIT |
-| @vitest/snapshot | 4.1.11 | MIT |
-| @vitest/spy | 4.1.11 | MIT |
-| @vitest/utils | 4.1.11 | MIT |
+| @vitest/expect | 4.1.12 | MIT |
+| @vitest/mocker | 4.1.12 | MIT |
+| @vitest/pretty-format | 4.1.12 | MIT |
+| @vitest/runner | 4.1.12 | MIT |
+| @vitest/snapshot | 4.1.12 | MIT |
+| @vitest/spy | 4.1.12 | MIT |
+| @vitest/utils | 4.1.12 | MIT |
 | agent-base | 7.1.4 | MIT |
 | assertion-error | 2.0.1 | MIT |
 | baseline-browser-mapping | 2.11.25 | Apache-2.0 |
 | browserslist | 4.29.0 | MIT |
 | caniuse-lite | 1.0.30001810 | CC-BY-4.0 |
-| chai | 6.2.2 | MIT |
+| chai | 6.3.0 | MIT |
 | convert-source-map | 2.0.0 | MIT |
 | cssstyle | 4.6.0 | MIT |
 | data-urls | 5.0.0 | MIT |
@@ -363,15 +363,15 @@ Markraft uses MIT for its own code and preserves upstream dependency licenses. T
 | tinybench | 2.9.0 | MIT |
 | tinyexec | 1.3.1 | MIT |
 | tinyglobby | 0.2.17 | MIT |
-| tinyrainbow | 3.1.1 | MIT |
+| tinyrainbow | 3.2.0 | MIT |
 | tldts | 6.1.86 | MIT |
 | tldts-core | 6.1.86 | MIT |
 | tough-cookie | 5.1.2 | BSD-3-Clause |
 | tr46 | 5.1.1 | MIT |
 | undici-types | 7.18.2 | MIT |
 | update-browserslist-db | 1.3.3 | MIT |
-| vite | 7.3.6 | MIT |
-| vitest | 4.1.11 | MIT |
+| vite | 7.3.7 | MIT |
+| vitest | 4.1.12 | MIT |
 | w3c-xmlserializer | 5.0.0 | MIT |
 | webidl-conversions | 7.0.0 | BSD-2-Clause |
 | whatwg-encoding | 3.1.1 | MIT |
@@ -442,6 +442,7 @@ Markraft uses MIT for its own code and preserves upstream dependency licenses. T
 | combine | 4.6.8 | MIT |
 | concurrent-queue | 2.5.0 | Apache-2.0 OR MIT |
 | cookie | 0.18.2 | MIT OR Apache-2.0 |
+| core_detect | 1.0.0 | MIT/Apache-2.0 |
 | core-foundation | 0.10.1 | MIT OR Apache-2.0 |
 | core-foundation-sys | 0.8.7 | MIT OR Apache-2.0 |
 | core-graphics | 0.25.0 | MIT OR Apache-2.0 |
@@ -484,6 +485,7 @@ Markraft uses MIT for its own code and preserves upstream dependency licenses. T
 | dyn-clone | 1.0.20 | MIT OR Apache-2.0 |
 | embed_plist | 1.2.2 | MIT OR Apache-2.0 |
 | embed-resource | 3.0.11 | MIT |
+| encoding_rs | 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause |
 | endi | 1.1.1 | MIT |
 | enumflags2 | 0.7.12 | MIT OR Apache-2.0 |
 | enumflags2_derive | 0.7.12 | MIT OR Apache-2.0 |
@@ -599,6 +601,7 @@ Markraft uses MIT for its own code and preserves upstream dependency licenses. T
 | miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 |
 | mio | 1.2.3 | MIT |
 | muda | 0.19.3 | Apache-2.0 OR MIT |
+| multiversion_no_op | 1.0.0 | Apache-2.0 OR MIT |
 | ndk | 0.9.0 | MIT OR Apache-2.0 |
 | ndk-sys | 0.6.0+11769913 | MIT OR Apache-2.0 |
 | new_debug_unreachable | 1.0.6 | MIT |
@@ -707,6 +710,7 @@ Markraft uses MIT for its own code and preserves upstream dependency licenses. T
 | shlex | 2.0.1 | MIT OR Apache-2.0 |
 | signal-hook-registry | 1.4.8 | MIT OR Apache-2.0 |
 | simd-adler32 | 0.3.10 | MIT |
+| simdutf8 | 0.1.5 | MIT OR Apache-2.0 |
 | siphasher | 1.0.3 | MIT/Apache-2.0 |
 | slab | 0.4.12 | MIT |
 | smallvec | 1.16.1 | MIT OR Apache-2.0 |

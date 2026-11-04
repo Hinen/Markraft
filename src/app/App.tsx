@@ -10,7 +10,7 @@ import { PaneDivider } from '../tabs/PaneDivider';
 import { Modal } from './Modal';
 import { EditorZoomControls } from './EditorZoomControls';
 import { adjustEditorZoom, setEditorZoom, useEditorZoomWheel } from './editorZoom';
-import { files, type DocumentFile } from '../files/fileService';
+import { files, type DocumentFile, type SaveRequest } from '../files/fileService';
 import { normalize } from '../files/fileTypes';
 import { EditorHost } from '../editors/EditorHost';
 import { editorActions, focusEditor, type EditorAction } from '../editors/editorCommands';
@@ -167,18 +167,33 @@ export function App() {
       }
     }
     const submitted = tab.text;
-    const doc = await files.save(
-      {
-        path: tab.path,
-        text: submitted,
-        encoding: tab.encoding,
-        lineEnding: tab.lineEnding,
-        revision: tab.revision,
-        saveAs,
-        suggestedName: tab.name,
-      },
-      tab.fileType,
-    );
+    const request: SaveRequest = {
+      path: tab.path,
+      text: submitted,
+      encoding: tab.encoding,
+      lineEnding: tab.lineEnding,
+      revision: tab.revision,
+      saveAs,
+      suggestedName: tab.name,
+    };
+    let doc: DocumentFile | null;
+    try {
+      doc = await files.save(request, tab.fileType);
+    } catch (error) {
+      if (
+        request.encoding !== 'CP949' ||
+        String(error) !==
+          'CP949로 저장할 수 없는 문자가 있습니다. UTF-8로 저장하면 모든 문자를 유지할 수 있습니다.'
+      )
+        throw error;
+      const choice = await ask(
+        'Save as UTF-8?',
+        t('Some characters cannot be saved as CP949. Save as UTF-8 to keep all characters.'),
+        ['Save as UTF-8', 'Cancel'],
+      );
+      if (choice !== 'Save as UTF-8') return false;
+      doc = await files.save({ ...request, encoding: 'UTF-8' }, tab.fileType);
+    }
     if (!doc) return false;
     tabs.saved(id, doc, submitted);
     setNotice(t('Saved {name}', { name: doc.name }));

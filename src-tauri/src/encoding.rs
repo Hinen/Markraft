@@ -1,4 +1,10 @@
+use encoding_rs::EUC_KR;
 use serde::{Deserialize, Serialize};
+
+const UNSUPPORTED_ENCODING: &str =
+    "지원하지 않거나 손상된 인코딩입니다. UTF 또는 CP949/EUC-KR 파일을 열 수 있습니다.";
+pub const CP949_UNMAPPABLE: &str =
+    "CP949로 저장할 수 없는 문자가 있습니다. UTF-8로 저장하면 모든 문자를 유지할 수 있습니다.";
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
 pub enum Encoding {
     #[serde(rename = "UTF-8")]
@@ -9,9 +15,11 @@ pub enum Encoding {
     Utf16Le,
     #[serde(rename = "UTF-16 BE")]
     Utf16Be,
+    #[serde(rename = "CP949")]
+    Cp949,
 }
 pub fn decode(bytes: &[u8]) -> Result<(String, Encoding), String> {
-    let (data, encoding) = if bytes.starts_with(&[0xef, 0xbb, 0xbf]) {
+    let (data, mut encoding) = if bytes.starts_with(&[0xef, 0xbb, 0xbf]) {
         (&bytes[3..], Encoding::Utf8Bom)
     } else if bytes.starts_with(&[0xff, 0xfe]) {
         (&bytes[2..], Encoding::Utf16Le)
@@ -21,9 +29,22 @@ pub fn decode(bytes: &[u8]) -> Result<(String, Encoding), String> {
         (bytes, Encoding::Utf8)
     };
     let text = match encoding {
-        Encoding::Utf8 | Encoding::Utf8Bom => String::from_utf8(data.to_vec())
-            .map_err(|_| "지원하지 않는 인코딩입니다. UTF 파일만 열 수 있습니다.")?,
-        _ => {
+        Encoding::Utf8 => match std::str::from_utf8(data) {
+            Ok(text) => text.to_owned(),
+            Err(_) => {
+                // EUC-KR is a subset of CP949. Only accept a lossless decode;
+                // malformed bytes must never turn into replacement characters.
+                let text = EUC_KR
+                    .decode_without_bom_handling_and_without_replacement(data)
+                    .ok_or(UNSUPPORTED_ENCODING)?;
+                encoding = Encoding::Cp949;
+                text.into_owned()
+            }
+        },
+        Encoding::Utf8Bom => std::str::from_utf8(data)
+            .map_err(|_| UNSUPPORTED_ENCODING)?
+            .to_owned(),
+        Encoding::Utf16Le | Encoding::Utf16Be => {
             if data.len() % 2 != 0 {
                 return Err("잘못된 UTF-16 파일입니다.".into());
             }
@@ -41,14 +62,15 @@ pub fn decode(bytes: &[u8]) -> Result<(String, Encoding), String> {
                 .collect();
             String::from_utf16(&words).map_err(|_| "잘못된 UTF-16 문자열입니다.")?
         }
+        Encoding::Cp949 => unreachable!("CP949 is detected only after UTF-8 fails"),
     };
     if text.contains('\0') {
         return Err("바이너리 파일은 열 수 없습니다.".into());
     }
     Ok((text, encoding))
 }
-pub fn encode(text: &str, encoding: Encoding) -> Vec<u8> {
-    match encoding {
+pub fn encode(text: &str, encoding: Encoding) -> Result<Vec<u8>, String> {
+    Ok(match encoding {
         Encoding::Utf8 => text.as_bytes().to_vec(),
         Encoding::Utf8Bom => [vec![0xef, 0xbb, 0xbf], text.as_bytes().to_vec()].concat(),
         Encoding::Utf16Le | Encoding::Utf16Be => {
@@ -66,7 +88,14 @@ pub fn encode(text: &str, encoding: Encoding) -> Vec<u8> {
             }
             bytes
         }
-    }
+        Encoding::Cp949 => {
+            let (bytes, _, had_errors) = EUC_KR.encode(text);
+            if had_errors {
+                return Err(CP949_UNMAPPABLE.into());
+            }
+            bytes.into_owned()
+        }
+    })
 }
 pub fn line_ending(text: &str) -> &'static str {
     if text.contains("\r\n") {
@@ -87,8 +116,29 @@ mod tests {
             Encoding::Utf16Be,
         ] {
             let text = "한글 🦀\r\nhello\n";
-            assert_eq!(decode(&encode(text, e)).unwrap(), (text.into(), e));
+            assert_eq!(decode(&encode(text, e).unwrap()).unwrap(), (text.into(), e));
         }
+    }
+    #[test]
+    fn reads_euc_kr_and_cp949_extension_bytes() {
+        // Independent fixtures: EUC-KR "한글" and CP949-only "힣".
+        for (bytes, text) in [(&b"\xc7\xd1\xb1\xdb"[..], "한글"), (&b"\xc6\x52"[..], "힣")] {
+            assert_eq!(decode(bytes).unwrap(), (text.into(), Encoding::Cp949));
+            assert_eq!(encode(text, Encoding::Cp949).unwrap(), bytes);
+        }
+        assert_eq!(decode(b"plain ASCII").unwrap().1, Encoding::Utf8);
+        assert_eq!(decode("한글".as_bytes()).unwrap().1, Encoding::Utf8);
+    }
+    #[test]
+    fn rejects_malformed_korean_and_utf8_bom_without_fallback() {
+        for bytes in [&b"\xc7"[..], &b"\xc7\xff"[..], &b"\xef\xbb\xbf\xc7\xd1"[..]] {
+            assert!(decode(bytes).is_err());
+        }
+        assert!(decode(b"\xc7\xd1\0").is_err());
+        assert_eq!(
+            encode("한글 🦀", Encoding::Cp949).unwrap_err(),
+            CP949_UNMAPPABLE
+        );
     }
     #[test]
     fn rejects_invalid_and_binary() {

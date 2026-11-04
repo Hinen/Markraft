@@ -46,7 +46,7 @@ function validTab(value: unknown): value is EditorTab {
     text(value.text) &&
     text(value.savedText) &&
     typeof value.dirty === 'boolean' &&
-    ['UTF-8', 'UTF-8 BOM', 'UTF-16 LE', 'UTF-16 BE'].includes(String(value.encoding)) &&
+    ['UTF-8', 'UTF-8 BOM', 'UTF-16 LE', 'UTF-16 BE', 'CP949'].includes(String(value.encoding)) &&
     ['LF', 'CRLF'].includes(String(value.lineEnding)) &&
     (value.revision === null || text(value.revision)) &&
     (value.mode === 'rich' || value.mode === 'raw') &&

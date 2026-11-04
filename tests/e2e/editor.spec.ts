@@ -1085,6 +1085,8 @@ for (const [name, source] of [
     await page.emulateMedia({ colorScheme: 'dark' });
     await launch(page, source, name);
     if (name.endsWith('.md')) await page.getByRole('button', { name: 'Raw', exact: true }).click();
+    // Grammars load asynchronously; wait for highlighting before sampling colors.
+    await expect(page.locator('.cm-line span').first()).toBeVisible();
     await page.locator('.cm-content').evaluate((el) => (el.dataset.instance = 'preserved'));
     const palettes: string[][] = [];
     for (const theme of ['dark', 'light', 'dark'] as const) {

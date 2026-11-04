@@ -273,9 +273,15 @@ export const messages: Record<string, readonly [string, string]> = {
     'PNG/JPEG/GIF/WebP 이미지만 허용합니다.',
     'PNG/JPEG/GIF/WebP 画像のみ対応しています。',
   ],
-  'Unsupported encoding. Only UTF files can be opened.': [
-    '지원하지 않는 인코딩입니다. UTF 파일만 열 수 있습니다.',
-    '対応していない文字コードです。UTF ファイルのみ開くことができます。',
+  'Unsupported or damaged encoding. UTF and CP949/EUC-KR files can be opened.': [
+    '지원하지 않거나 손상된 인코딩입니다. UTF 또는 CP949/EUC-KR 파일을 열 수 있습니다.',
+    '対応していないか破損した文字コードです。UTF または CP949/EUC-KR ファイルを開くことができます。',
+  ],
+  'Save as UTF-8?': ['UTF-8로 저장할까요?', 'UTF-8 で保存しますか？'],
+  'Save as UTF-8': ['UTF-8로 저장', 'UTF-8 で保存'],
+  'Some characters cannot be saved as CP949. Save as UTF-8 to keep all characters.': [
+    'CP949로 저장할 수 없는 문자가 있습니다. UTF-8로 저장하면 모든 문자를 유지할 수 있습니다.',
+    'CP949 では保存できない文字があります。すべての文字を保持するには UTF-8 で保存してください。',
   ],
   'Invalid UTF-16 file.': ['잘못된 UTF-16 파일입니다.', '不正な UTF-16 ファイルです。'],
   'Invalid UTF-16 text.': ['잘못된 UTF-16 문자열입니다.', '不正な UTF-16 文字列です。'],

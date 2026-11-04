@@ -114,6 +114,10 @@ pub async fn save_document(
     state: tauri::State<'_, FileState>,
     request: SaveRequest,
 ) -> Result<Option<Document>, String> {
+    // Fail before showing Save As if the text cannot use the requested encoding.
+    if request.encoding == Encoding::Cp949 {
+        encoding::encode(&request.text, request.encoding)?;
+    }
     let (path, expected) = if request.save_as || request.path.is_none() {
         let mut dialog = rfd::AsyncFileDialog::new().set_file_name(&request.suggested_name);
         for filter in &request.filters {
@@ -190,7 +194,7 @@ fn save_to(
     } else {
         request.text.replace("\r\n", "\n")
     };
-    let bytes = encoding::encode(&text, request.encoding);
+    let bytes = encoding::encode(&text, request.encoding)?;
     if current.as_ref() != Some(&bytes) {
         atomic_write(path, &bytes)?;
     }
@@ -282,10 +286,15 @@ mod tests {
             Encoding::Utf8Bom,
             Encoding::Utf16Le,
             Encoding::Utf16Be,
+            Encoding::Cp949,
         ] {
             let dir = tempfile::tempdir().unwrap();
             let path = dir.path().join("note.txt");
-            fs::write(&path, encoding::encode("original\r\n", encoding)).unwrap();
+            fs::write(
+                &path,
+                encoding::encode("한글 original\r\n", encoding).unwrap(),
+            )
+            .unwrap();
             let original = read(&path).unwrap();
             let state = FileState::default();
             let saved = save_to(
@@ -306,6 +315,48 @@ mod tests {
             .is_err());
             assert_eq!(read(&path).unwrap().text, "한글\r\nlast");
         }
+    }
+    #[test]
+    fn korean_files_preserve_bytes_and_reject_lossy_saves() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("korean.txt");
+        let bytes = b"\xc7\xd1\xb1\xdb  \r\n\n\xc6\x52";
+        fs::write(&path, bytes).unwrap();
+        let modified = fs::metadata(&path).unwrap().modified().unwrap();
+        let state = FileState::default();
+        let doc = read(&path).unwrap();
+        assert_eq!(doc.encoding, Encoding::Cp949);
+        save_to(
+            &state,
+            &path,
+            Some(doc.revision.clone()),
+            &request("한글  \n\n힣", Encoding::Cp949),
+        )
+        .unwrap();
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+        assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), modified);
+
+        let error = save_to(
+            &state,
+            &path,
+            Some(doc.revision.clone()),
+            &request("한글 🦀", Encoding::Cp949),
+        )
+        .err()
+        .unwrap();
+        assert_eq!(error, encoding::CP949_UNMAPPABLE);
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+        assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), modified);
+
+        let saved = save_to(
+            &state,
+            &path,
+            Some(doc.revision),
+            &request("한글 🦀", Encoding::Utf8),
+        )
+        .unwrap();
+        assert_eq!(saved.encoding, Encoding::Utf8);
+        assert_eq!(fs::read(&path).unwrap(), "한글 🦀".as_bytes());
     }
     #[test]
     fn no_op_preserves_bytes_and_modification_time() {

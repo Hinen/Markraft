@@ -6,7 +6,7 @@ export interface DocumentFile {
   path: string;
   name: string;
   text: string;
-  encoding: 'UTF-8' | 'UTF-8 BOM' | 'UTF-16 LE' | 'UTF-16 BE';
+  encoding: 'UTF-8' | 'UTF-8 BOM' | 'UTF-16 LE' | 'UTF-16 BE' | 'CP949';
   lineEnding: 'LF' | 'CRLF';
   revision: string;
 }

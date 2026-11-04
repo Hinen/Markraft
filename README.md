@@ -93,12 +93,12 @@ Menus, dialogs, search controls, tooltips, and application messages change witho
 
 ## Get started
 
-Download **[Markraft 0.0.7](https://github.com/Hinen/Markraft/releases/tag/v0.0.7)**:
+Download **[Markraft 0.0.8](https://github.com/Hinen/Markraft/releases/tag/v0.0.8)**:
 
 | Platform | Download |
 | :--- | :--- |
-| Windows x64 | [Windows installer](https://github.com/Hinen/Markraft/releases/download/v0.0.7/Markraft_0.0.7_windows_x64_setup.exe) |
-| macOS — Apple Silicon & Intel | [Universal DMG](https://github.com/Hinen/Markraft/releases/download/v0.0.7/Markraft_0.0.7_macos_universal.dmg) |
+| Windows x64 | [Windows installer](https://github.com/Hinen/Markraft/releases/download/v0.0.8/Markraft_0.0.8_windows_x64_setup.exe) |
+| macOS — Apple Silicon & Intel | [Universal DMG](https://github.com/Hinen/Markraft/releases/download/v0.0.8/Markraft_0.0.8_macos_universal.dmg) |
 
 Run the Windows installer, or open the DMG and drag Markraft to Applications. Then open a file with **Ctrl+O**, or drop files into the window. The Windows installer is unsigned; the macOS application is ad-hoc signed and not notarized, so the OS may request approval when opening it.
 
@@ -118,7 +118,7 @@ Saving JSON does not reformat it or convert large integers. Rich Markdown editin
 
 | Behavior | Details |
 | :--- | :--- |
-| Encodings | UTF-8, UTF-8 BOM, and BOM-marked UTF-16 LE/BE. |
+| Encodings | UTF-8, UTF-8 BOM, BOM-marked UTF-16 LE/BE, and CP949/EUC-KR. Files without a BOM are read as UTF-8 first, then CP949 if valid. Korean legacy files are shown and saved as CP949 (which also reads EUC-KR). If added characters cannot be saved as CP949, you can choose to save as UTF-8 or cancel. |
 | Line endings | Existing LF/CRLF and final newlines are preserved. New files use UTF-8 / CRLF. Mixed endings become the detected style after editing. |
 | Unchanged files | Saving without changes preserves file bytes and modification time. |
 | External edits | Clean documents reload; modified documents ask you to reload or keep your edits. |
