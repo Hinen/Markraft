@@ -378,7 +378,7 @@ Markraft uses MIT for its own code and preserves upstream dependency licenses. T
 | whatwg-mimetype | 4.0.0 | MIT |
 | whatwg-url | 14.2.0 | MIT |
 | why-is-node-running | 2.3.0 | MIT |
-| ws | 8.21.3 | MIT |
+| ws | 8.23.1 | MIT |
 | xml-name-validator | 5.0.0 | Apache-2.0 |
 | xmlchars | 2.2.0 | MIT |
 | yallist | 3.1.1 | ISC |

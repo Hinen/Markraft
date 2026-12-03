@@ -76,6 +76,14 @@ for build-only data and system runtimes.
 
 ## Maintaining the inventory
 
+### Security update for Markraft 0.0.9
+
+Reviewed December 3, 2026: the development dependency jsdom's locked transitive
+package ws was updated from 8.21.3 to 8.23.1 to address the published
+[automatic pong memory-exhaustion advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+Its license remains MIT. The dependency inventory and upstream notices were
+regenerated, and `npm audit` reports zero vulnerabilities at review time.
+
 ### Patch updates for Markraft 0.0.7
 
 Reviewed October 8, 2026: the locked transitive packages DOMPurify 3.4.15 → 3.4.16
