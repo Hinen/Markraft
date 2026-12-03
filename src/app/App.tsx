@@ -412,11 +412,13 @@ export function App() {
       } finally {
         if (!stopped) {
           ready = true;
-          workspaceReadyRef.current = true;
-          setWorkspaceReady(true);
           cleanup.push(tabs.subscribe(scheduleSave));
           scheduleWorkspaceSave.current = scheduleSave;
-          if ('__TAURI_INTERNALS__' in window) void pending();
+          // Open launch files before showing the restored selection.
+          if ('__TAURI_INTERNALS__' in window) await pending();
+          if (stopped) return;
+          workspaceReadyRef.current = true;
+          setWorkspaceReady(true);
         }
       }
     })();
